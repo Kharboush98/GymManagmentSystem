@@ -66,11 +66,10 @@ else if (TempData["ErrorMessage"] is not null)
                             </form> 
                         } else
                             {
-                            <!-- data-confirm shows a confirm box before submitting (site.js) -->
-                            <form asp-action="ToggleStatus" asp-route-id="@plan.Id" method="post" style="flex:1;display:flex" data-confirm="Activate @plan.Name ? It won't be available for new memberships.">
-                                <button type="submit" class="btn-r btn-soft-ok btn-sm-r" style="flex:1"><i class="bi bi-pause-circle"></i> Activate</button>
-                            </form>
-                                        
+                                <!-- data-confirm shows a confirm box before submitting (site.js) -->
+                                <form asp-action="ToggleStatus" asp-route-id="@plan.Id" method="post" style="flex:1;display:flex" data-confirm="Activate @plan.Name ? It won't be available for new memberships.">
+                                    <button type="submit" class="btn-r btn-soft-ok btn-sm-r" style="flex:1"><i class="bi bi-pause-circle"></i> Activate</button>
+                                </form>            
                             }
                     </div>
                 </div>
