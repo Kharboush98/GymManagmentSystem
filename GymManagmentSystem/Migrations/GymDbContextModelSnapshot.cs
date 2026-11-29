@@ -88,7 +88,7 @@ namespace GymManagmentSystem.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Members", t =>
+                    b.ToTable("Members", null, t =>
                         {
                             t.HasCheckConstraint("CK_Email", "Email Like '_%@_%._%'");
 
@@ -132,7 +132,7 @@ namespace GymManagmentSystem.Migrations
 
                     b.HasIndex("PlanId");
 
-                    b.ToTable("Memberships");
+                    b.ToTable("Memberships", (string)null);
                 });
 
             modelBuilder.Entity("GymManagmentSystem.Entities.Plan", b =>
@@ -170,7 +170,7 @@ namespace GymManagmentSystem.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Plans", t =>
+                    b.ToTable("Plans", null, t =>
                         {
                             t.HasCheckConstraint("CK_DurationDays", "DurationDays Between 1 And 365");
                         });
@@ -212,7 +212,7 @@ namespace GymManagmentSystem.Migrations
 
                     b.HasIndex("TrainerId");
 
-                    b.ToTable("Sessions", t =>
+                    b.ToTable("Sessions", null, t =>
                         {
                             t.HasCheckConstraint("CK_Capacity", "Capacity Between 1 And 25");
 
@@ -287,7 +287,7 @@ namespace GymManagmentSystem.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Trainers", t =>
+                    b.ToTable("Trainers", null, t =>
                         {
                             t.HasCheckConstraint("CK_Email", "Email Like '_%@_%._%'")
                                 .HasName("CK_Email1");

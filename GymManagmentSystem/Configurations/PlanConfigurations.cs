@@ -11,6 +11,9 @@ namespace GymManagmentSystem.Configurations
             builder.Property(p => p.CreatedAt)
                 .HasDefaultValueSql("GetDate()");
 
+            builder.Property(p => p.Price)
+                .HasPrecision(10, 2);
+
             builder.ToTable(TB =>
             {
                 TB.HasCheckConstraint("CK_DurationDays", "DurationDays Between 1 And 365");

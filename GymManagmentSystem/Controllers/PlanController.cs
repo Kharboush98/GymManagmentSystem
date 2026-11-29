@@ -1,13 +1,13 @@
 ﻿using GymManagmentSystem.Repositories.Interfaces;
 using GymManagmentSystem.Services.Interfaces;
-using GymManagmentSystem.ViewModels;
+using GymManagmentSystem.ViewModels.Plans;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagmentSystem.Controllers
 {
     public class PlanController : Controller
     {
-        private readonly IMembershipRepository _membershipRepo;
+        //private readonly IMembershipRepository _membershipRepo;
         private readonly IPlanService _planService;
 
         //dependecyInjection
