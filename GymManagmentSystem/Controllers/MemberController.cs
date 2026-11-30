@@ -17,5 +17,19 @@ namespace GymManagmentSystem.Controllers
             var res = await _memberService.GetAllMembersAsync(ct);
             return View(res);
         }
+
+        // Get BaseUrl/Member/Details/1
+        public async Task<IActionResult> Details(int id , CancellationToken ct) 
+        {
+            var res = await _memberService.GetMemberDetailsAsync(id, ct);
+            if (res is null)
+            {
+                TempData["ErrorMessage"] = "Member not found";
+                return RedirectToAction("Index"); 
+            }
+
+            return View(res);
+
+        }
     }
 }
