@@ -38,6 +38,16 @@ namespace GymManagmentSystem.Profiles
                 .ForMember(dest => dest.BuildingNumber, options => options.MapFrom(src => src.Address.buildingNum))
                 .ForMember(dest => dest.Street, options => options.MapFrom(src => src.Address.street))
                 .ForMember(dest => dest.City, options => options.MapFrom(src => src.Address.city));
+
+            CreateMap<UpdateMemberViewModel, Member>()
+                .ForMember(dest => dest.Name, options => options.Ignore())
+                .AfterMap((src, dest) =>
+                {
+                    dest.Address.buildingNum = src.BuildingNumber;
+                    dest.Address.street = src.Street;
+                    dest.Address.city = src.City;
+                    dest.UpdatedAt = DateTime.Now;
+                });
         }
     }
 }

@@ -47,5 +47,10 @@ namespace GymManagmentSystem.Repositories.Classes
         {
             return await (tracking ? _dbContext.Members.FirstOrDefaultAsync(predicate, ct) : _dbContext.Members.AsNoTracking().FirstOrDefaultAsync(predicate, ct));
         }
+
+        public async Task<int> UpdateAsync(CancellationToken ct = default)
+        {
+            return await _dbContext.SaveChangesAsync(ct);
+        }
     }
 }

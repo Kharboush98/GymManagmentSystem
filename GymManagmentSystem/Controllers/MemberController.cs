@@ -26,7 +26,7 @@ namespace GymManagmentSystem.Controllers
             if (res is null)
             {
                 TempData["ErrorMessage"] = "Member not found";
-                return RedirectToAction(nameof(Index); 
+                return RedirectToAction(nameof(Index)); 
             }
 
             return View(res);
@@ -68,6 +68,27 @@ namespace GymManagmentSystem.Controllers
             }
 
             return View(member);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit([FromRoute] int id , UpdateMemberViewModel model , CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var res = await _memberService.UpdateMemberAsync(id, model, ct);
+
+            if(!res)
+            {
+                ModelState.AddModelError("", "A Member with this email or phone already exists or is not old enough");
+                return View(model);
+            }
+
+
+            TempData["SuccessMessage"] = "Member updated successfully";
+            return RedirectToAction(nameof(Index));
         }
     }
 }
