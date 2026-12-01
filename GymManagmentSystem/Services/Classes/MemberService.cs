@@ -9,11 +9,13 @@ namespace GymManagmentSystem.Services.Classes
     public class MemberService : IMemberService
     {
         private readonly IMemberRepository _memberRepo;
+        private readonly IMembershipRepository _membershipRepo;
         private readonly IMapper _mapper;
 
-        public MemberService(IMemberRepository memberRepo , IMapper mapper)
+        public MemberService(IMemberRepository memberRepo ,IMembershipRepository membershipRepo , IMapper mapper)
         {
             _memberRepo = memberRepo;
+            _membershipRepo = membershipRepo;
             _mapper = mapper;
         }
 
@@ -108,6 +110,20 @@ namespace GymManagmentSystem.Services.Classes
             var result = await _memberRepo.UpdateAsync(ct);
 
             return result > 0;
+        }
+
+        public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
+        {
+            var member = await _memberRepo.FirstOrDefaultAsync(M => M.Id == id, false, ct);
+
+            if (member is null)
+                return false;
+
+            var hasCurrentMemberships = await _membershipRepo.AnyAsync(Mb => Mb.MemberID == id && Mb.EndDate > DateTime.Now , ct);
+            if (hasCurrentMemberships)
+                return false;
+
+            return await _memberRepo.DeleteAsync(member, ct) > 0;
         }
     }
 }
