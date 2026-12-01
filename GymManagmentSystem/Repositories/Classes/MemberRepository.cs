@@ -43,5 +43,9 @@ namespace GymManagmentSystem.Repositories.Classes
             return await _dbContext.Members.AnyAsync(predicate, ct);
         }
 
+        public async Task<Member?> FirstOrDefaultAsync(Expression<Func<Member, bool>> predicate, bool tracking = false, CancellationToken ct = default)
+        {
+            return await (tracking ? _dbContext.Members.FirstOrDefaultAsync(predicate, ct) : _dbContext.Members.AsNoTracking().FirstOrDefaultAsync(predicate, ct));
+        }
     }
 }

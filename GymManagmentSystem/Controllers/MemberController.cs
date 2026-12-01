@@ -26,7 +26,7 @@ namespace GymManagmentSystem.Controllers
             if (res is null)
             {
                 TempData["ErrorMessage"] = "Member not found";
-                return RedirectToAction("Index"); 
+                return RedirectToAction(nameof(Index); 
             }
 
             return View(res);
@@ -56,6 +56,18 @@ namespace GymManagmentSystem.Controllers
 
             TempData["SuccessMessage"] = "Member created successfully";
             return RedirectToAction(nameof(Index));
+        }
+
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberToUpdateAsync(id, ct);
+            if(member is null)
+            {
+                TempData["ErrorMessage"] = "Member not found";
+                return RedirectToAction(nameof(Index)); 
+            }
+
+            return View(member);
         }
     }
 }
