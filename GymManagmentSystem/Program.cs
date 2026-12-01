@@ -1,3 +1,11 @@
+using GymManagmentSystem.Contexts;
+using GymManagmentSystem.Profiles;
+using GymManagmentSystem.Repositories.Classes;
+using GymManagmentSystem.Repositories.Interfaces;
+using GymManagmentSystem.Services.Classes;
+using GymManagmentSystem.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
 namespace GymManagmentSystem
 {
     public class Program
@@ -8,6 +16,26 @@ namespace GymManagmentSystem
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            //DbSetup
+            builder.Services.AddDbContext<GymDbContext>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
+            
+            //Service registration
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped<IPlanService, PlanService>();
+
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+
+            builder.Services.AddAutoMapper(config =>
+            {
+                config.AddProfile(new MappingProfile());
+            });
+
 
             var app = builder.Build();
 

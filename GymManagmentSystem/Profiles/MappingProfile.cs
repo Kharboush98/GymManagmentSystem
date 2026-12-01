@@ -1,0 +1,39 @@
+﻿using AutoMapper;
+using GymManagmentSystem.Entities;
+using GymManagmentSystem.ViewModels.Members;
+using Member = GymManagmentSystem.Entities.Member;
+
+namespace GymManagmentSystem.Profiles
+{
+    public class MappingProfile : Profile
+    {
+        public MappingProfile()
+        {
+            MapMember();
+        }
+
+        private void MapMember()
+        {
+            CreateMap<Member , MemberViewModel>()
+                .ForMember(dest => dest.Gender, options => options.MapFrom(src => src.Gender.ToString()));
+
+            CreateMap<Member, MemberDetailsViewModel>()
+                .ForMember(dest => dest.Gender, options => options.MapFrom(src => src.Gender.ToString()))
+                .ForMember(dest => dest.DateOfBirth, options => options.MapFrom(src => src.DateOfBirth.ToString()))
+                .ForMember(dest => dest.Address, options => options.MapFrom(src => $"{src.Address.buildingNum}-{src.Address.street}-{src.Address.city}"))
+                .ForMember(dest => dest.PlanName, options => options.MapFrom(src => src.Memberships.FirstOrDefault().Plan.Name))
+                .ForMember(dest => dest.MembershipStatus, options => options.MapFrom(src => src.Memberships.FirstOrDefault().Status))
+                .ForMember(dest => dest.MembershipStartDate, options => options.MapFrom(src => src.Memberships.FirstOrDefault().StartDate.ToString()))
+                .ForMember(dest => dest.MembershipEndDate, options => options.MapFrom(src => src.Memberships.FirstOrDefault().EndDate.ToString()));
+
+            CreateMap<CreateMemberViewModel, Member>()
+                .ForMember(dest => dest.Address, options => options.MapFrom(src => new Address()
+                {
+                    buildingNum = src.BuildingNumber,
+                    city = src.City,
+                    street = src.Street,
+                }));
+
+        }
+    }
+}

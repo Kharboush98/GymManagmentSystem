@@ -1,0 +1,61 @@
+﻿using GymManagmentSystem.Services.Interfaces;
+using GymManagmentSystem.ViewModels.Members;
+using Microsoft.AspNetCore.Mvc;
+
+namespace GymManagmentSystem.Controllers
+{
+    public class MemberController : Controller
+    {
+        private readonly IMemberService _memberService;
+
+        public MemberController(IMemberService memberService)
+        {
+            _memberService = memberService;
+        }
+
+        public async Task<IActionResult> Index(CancellationToken ct)
+        {
+            var res = await _memberService.GetAllMembersAsync(ct);
+            return View(res);
+        }
+
+        // Get BaseUrl/Member/Details/1
+        public async Task<IActionResult> Details(int id , CancellationToken ct) 
+        {
+            var res = await _memberService.GetMemberDetailsAsync(id, ct);
+            if (res is null)
+            {
+                TempData["ErrorMessage"] = "Member not found";
+                return RedirectToAction("Index"); 
+            }
+
+            return View(res);
+        }
+
+
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateMemberViewModel model, CancellationToken ct)
+        {
+            if(!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var result = await _memberService.CreateMemberAsync(model, ct);
+
+            if(!result)
+            {
+                ModelState.AddModelError("", "A Member with this email or phone already exists or is not old enough");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Member created successfully";
+            return RedirectToAction(nameof(Index));
+        }
+    }
+}
