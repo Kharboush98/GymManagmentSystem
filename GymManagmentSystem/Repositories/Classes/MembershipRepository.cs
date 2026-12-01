@@ -7,18 +7,27 @@ using System.Security.Policy;
 
 namespace GymManagmentSystem.Repositories.Classes
 {
-    public class MembershipRepository : IMembershipRepository
+    public class MembershipRepository : GenericRepository<Membership>, IMembershipRepository
     {
         private readonly GymDbContext _dbContext;
 
-        public MembershipRepository(GymDbContext dbContext)
+        public MembershipRepository(GymDbContext dbContext) : base(dbContext)
         {
             this._dbContext = dbContext;
         }
 
-        public async Task<bool> AnyAsync(Expression<Func<Membership, bool>> predicate, CancellationToken ct)
+        public async Task<IEnumerable<Membership>> GetMembershipsWithMemberAndPlanAsync(Expression<Func<Membership, bool>> predicate = null, CancellationToken ct = default)
         {
-            return await _dbContext.Memberships.AnyAsync(predicate, ct);
+            IQueryable<Membership> query = _dbContext.Memberships.AsNoTracking()
+                                              .Include(M => M.Member)
+                                              .Include(M => M.Plan);
+
+            if(predicate is not null)
+            {
+                query = query.Where(predicate);
+            }
+
+            return await query.OrderBy(M => M.StartDate).ToListAsync(ct);
         }
     }
 }
