@@ -29,7 +29,12 @@ namespace GymManagmentSystem.Controllers
             }
 
             return View(res);
+        }
 
+
+        public IActionResult Create()
+        {
+            return View();
         }
     }
 }
