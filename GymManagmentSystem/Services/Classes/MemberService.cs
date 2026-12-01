@@ -59,5 +59,29 @@ namespace GymManagmentSystem.Services.Classes
             //    MembershipEndDate = member.Memberships.FirstOrDefault()?.EndDate.ToString(),
             //};
         }
+
+        public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
+        {
+            var isOldEnough = model.DateOfBirth <= DateOnly.FromDateTime(DateTime.Now).AddYears(-16);
+            if (!isOldEnough)
+                return false;
+
+            var isPhoneExists = await _memberRepo.AnyAsync(M => M.Phone == model.Phone, ct);
+            if (isPhoneExists)
+                return false;
+            
+            var isEmailExist = await _memberRepo.AnyAsync(M => M.Email == model.Email, ct);
+            if (isEmailExist)
+                return false;
+
+            var member = _mapper.Map<Member>(model);
+
+            var res = await _memberRepo.AddAsync(member , ct);
+
+            return res > 0;
+
+        }
+
+
     }
 }

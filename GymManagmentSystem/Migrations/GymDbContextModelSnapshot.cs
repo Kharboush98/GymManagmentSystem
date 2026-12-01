@@ -67,9 +67,8 @@ namespace GymManagmentSystem.Migrations
                         {
                             b1.IsRequired();
 
-                            b1.Property<string>("buildingNum")
-                                .IsRequired()
-                                .HasColumnType("nvarchar(max)");
+                            b1.Property<int>("buildingNum")
+                                .HasColumnType("int");
 
                             b1.Property<string>("city")
                                 .IsRequired()
@@ -88,7 +87,7 @@ namespace GymManagmentSystem.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Members", null, t =>
+                    b.ToTable("Members", t =>
                         {
                             t.HasCheckConstraint("CK_Email", "Email Like '_%@_%._%'");
 
@@ -132,7 +131,7 @@ namespace GymManagmentSystem.Migrations
 
                     b.HasIndex("PlanId");
 
-                    b.ToTable("Memberships", (string)null);
+                    b.ToTable("Memberships");
                 });
 
             modelBuilder.Entity("GymManagmentSystem.Entities.Plan", b =>
@@ -160,7 +159,8 @@ namespace GymManagmentSystem.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -170,7 +170,7 @@ namespace GymManagmentSystem.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Plans", null, t =>
+                    b.ToTable("Plans", t =>
                         {
                             t.HasCheckConstraint("CK_DurationDays", "DurationDays Between 1 And 365");
                         });
@@ -212,7 +212,7 @@ namespace GymManagmentSystem.Migrations
 
                     b.HasIndex("TrainerId");
 
-                    b.ToTable("Sessions", null, t =>
+                    b.ToTable("Sessions", t =>
                         {
                             t.HasCheckConstraint("CK_Capacity", "Capacity Between 1 And 25");
 
@@ -266,9 +266,8 @@ namespace GymManagmentSystem.Migrations
                         {
                             b1.IsRequired();
 
-                            b1.Property<string>("buildingNum")
-                                .IsRequired()
-                                .HasColumnType("nvarchar(max)");
+                            b1.Property<int>("buildingNum")
+                                .HasColumnType("int");
 
                             b1.Property<string>("city")
                                 .IsRequired()
@@ -287,7 +286,7 @@ namespace GymManagmentSystem.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Trainers", null, t =>
+                    b.ToTable("Trainers", t =>
                         {
                             t.HasCheckConstraint("CK_Email", "Email Like '_%@_%._%'")
                                 .HasName("CK_Email1");

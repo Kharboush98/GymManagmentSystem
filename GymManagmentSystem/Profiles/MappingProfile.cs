@@ -9,7 +9,7 @@ namespace GymManagmentSystem.Profiles
     {
         public MappingProfile()
         {
-            
+            MapMember();
         }
 
         private void MapMember()
@@ -25,6 +25,14 @@ namespace GymManagmentSystem.Profiles
                 .ForMember(dest => dest.MembershipStatus, options => options.MapFrom(src => src.Memberships.FirstOrDefault().Status))
                 .ForMember(dest => dest.MembershipStartDate, options => options.MapFrom(src => src.Memberships.FirstOrDefault().StartDate.ToString()))
                 .ForMember(dest => dest.MembershipEndDate, options => options.MapFrom(src => src.Memberships.FirstOrDefault().EndDate.ToString()));
+
+            CreateMap<CreateMemberViewModel, Member>()
+                .ForMember(dest => dest.Address, options => options.MapFrom(src => new Address()
+                {
+                    buildingNum = src.BuildingNumber,
+                    city = src.City,
+                    street = src.Street,
+                }));
 
         }
     }
