@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymManagmentSystem.Entities;
 using GymManagmentSystem.Repositories.Interfaces;
 using GymManagmentSystem.Services.Interfaces;
 using GymManagmentSystem.ViewModels.Memberships;
@@ -17,11 +18,31 @@ namespace GymManagmentSystem.Services.Classes
             _mapper = mapper;
         }
 
+
         public async Task<IEnumerable<TrainerViewModel>> GetAllTrainersAsync(CancellationToken ct = default)
         {
             var trainers = await _trainerRepo.GetAllAsync(ct);
 
             return _mapper.Map<IEnumerable<TrainerViewModel>>(trainers);
+        }
+        public async Task<bool> CreateTrainerAsync(CreateTrainerViewModel model, CancellationToken ct = default)
+        {
+            var isOldEnough = model.DateOfBirth <= DateOnly.FromDateTime(DateTime.Now).AddYears(-16);
+            if (!isOldEnough)
+                return false;
+
+            var isPhoneExists = await _trainerRepo.AnyAsync(M => M.Phone == model.Phone, ct);
+            if (isPhoneExists)
+                return false;
+
+            var isEmailExist = await _trainerRepo.AnyAsync(M => M.Email == model.Email, ct);
+            if (isEmailExist)
+                return false;
+
+            var member = _mapper.Map<Trainer>(model);
+            var res = await _trainerRepo.AddAsync(member, ct);
+
+            return res > 0;
         }
     }
 }

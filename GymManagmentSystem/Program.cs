@@ -41,8 +41,6 @@ namespace GymManagmentSystem
 
 
             var app = builder.Build();
-            var app = builder.Build();
-            var app = builder.Build();
 
             //seeding
             await app.MigrateAndSeedAsync();

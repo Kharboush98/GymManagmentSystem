@@ -1,4 +1,6 @@
 ﻿using GymManagmentSystem.Services.Interfaces;
+using GymManagmentSystem.ViewModels.Trainer;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagmentSystem.Controllers
@@ -18,6 +20,32 @@ namespace GymManagmentSystem.Controllers
         {
             var trainer = await _trainerService.GetAllTrainersAsync(ct);
             return View(trainer);
+        }
+
+        //Create Trainer
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateTrainerViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var res = await _trainerService.CreateTrainerAsync(model, ct);
+
+            if (!res)
+            {
+                ModelState.AddModelError("", "A Trainer with this email or phone already exists or is not old enough");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Trainer created successfully";
+            return RedirectToAction(nameof(Index));
         }
     }
 }

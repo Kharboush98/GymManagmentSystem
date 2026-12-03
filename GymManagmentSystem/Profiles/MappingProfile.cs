@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using GymManagmentSystem.Entities;
+using GymManagmentSystem.Enums;
 using GymManagmentSystem.ViewModels.Members;
 using GymManagmentSystem.ViewModels.Memberships;
 using GymManagmentSystem.ViewModels.Trainer;
@@ -66,6 +67,16 @@ namespace GymManagmentSystem.Profiles
             CreateMap<Trainer, TrainerViewModel>()
                 .ForMember(dest => dest.Address, options => options.MapFrom(src => $"{src.Address.buildingNum}-{src.Address.street}-{src.Address.city}"))
                 .ForMember(dest => dest.Specialities, options => options.MapFrom(src => src.Specialities.ToString()));
+
+            CreateMap<CreateTrainerViewModel, Trainer>()
+                .ForMember(dest => dest.Address, options => options.MapFrom(src => new Address()
+                {
+                    buildingNum = src.BuildingNumber,
+                    city = src.City,
+                    street = src.Street,
+                }))
+                .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => Enum.Parse<Gender>(src.Gender, true)))
+                .ForMember(dest => dest.Specialities, opt => opt.MapFrom(src => Enum.Parse<Specialities>(src.Speciality, true)));
         }
     }
 }
