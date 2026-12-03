@@ -1,4 +1,5 @@
-﻿using GymManagmentSystem.Services.Interfaces;
+﻿using GymManagmentSystem.Services.Classes;
+using GymManagmentSystem.Services.Interfaces;
 using GymManagmentSystem.ViewModels.Trainer;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -46,6 +47,19 @@ namespace GymManagmentSystem.Controllers
 
             TempData["SuccessMessage"] = "Trainer created successfully";
             return RedirectToAction(nameof(Index));
+        }
+
+        // Details
+        public async Task<IActionResult> Details(int id, CancellationToken ct)
+        {
+            var res = await _trainerService.GetTrainerDetailsAsync(id, ct);
+            if (res is null)
+            {
+                TempData["ErrorMessage"] = "Member not found";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(res);
         }
     }
 }

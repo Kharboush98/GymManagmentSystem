@@ -11,6 +11,9 @@ namespace GymManagmentSystem.Configurations
             builder.Property(T => T.CreatedAt)
                 .HasDefaultValueSql("GetDate()");
 
+            //builder.Property(T => T.HireDate)
+            //    .HasDefaultValueSql("GetDate()");
+
             base.Configure(builder);
         }
     }

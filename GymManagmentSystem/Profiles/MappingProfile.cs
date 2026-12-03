@@ -76,7 +76,15 @@ namespace GymManagmentSystem.Profiles
                     street = src.Street,
                 }))
                 .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => Enum.Parse<Gender>(src.Gender, true)))
-                .ForMember(dest => dest.Specialities, opt => opt.MapFrom(src => Enum.Parse<Specialities>(src.Speciality, true)));
+                .ForMember(dest => dest.Specialities, opt => opt.MapFrom(src => Enum.Parse<Specialities>(src.Speciality, true)))
+                .ForMember(dest => dest.HireDate, opt => opt.MapFrom(_ => DateTime.Now));
+
+
+            CreateMap<Trainer, TrainerDetailsViewModel>()
+                .ForMember(dest => dest.Gender, options => options.MapFrom(src => src.Gender.ToString()))
+                .ForMember(dest => dest.DateOfBirth, options => options.MapFrom(src => src.DateOfBirth.ToString()))
+                .ForMember(dest => dest.HireDate, options => options.MapFrom(src => src.HireDate.ToString()))
+                .ForMember(dest => dest.Address, options => options.MapFrom(src => $"{src.Address.buildingNum}-{src.Address.street}-{src.Address.city}"));
         }
     }
 }

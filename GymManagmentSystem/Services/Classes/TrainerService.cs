@@ -2,7 +2,6 @@
 using GymManagmentSystem.Entities;
 using GymManagmentSystem.Repositories.Interfaces;
 using GymManagmentSystem.Services.Interfaces;
-using GymManagmentSystem.ViewModels.Memberships;
 using GymManagmentSystem.ViewModels.Trainer;
 
 namespace GymManagmentSystem.Services.Classes
@@ -43,6 +42,15 @@ namespace GymManagmentSystem.Services.Classes
             var res = await _trainerRepo.AddAsync(member, ct);
 
             return res > 0;
+        }
+
+        public async Task<TrainerDetailsViewModel?> GetTrainerDetailsAsync(int id, CancellationToken ct = default)
+        {
+            var trainer = await _trainerRepo.FirstOrDefaultAsync(T => T.Id == id, false, ct);
+            if (trainer is null)
+                return null;
+
+            return trainer is null ? null : _mapper.Map<TrainerDetailsViewModel>(trainer);
         }
     }
 }
