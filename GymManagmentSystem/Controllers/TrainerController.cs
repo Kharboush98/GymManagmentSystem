@@ -1,5 +1,4 @@
-﻿using GymManagmentSystem.Services.Classes;
-using GymManagmentSystem.Services.Interfaces;
+﻿using GymManagmentSystem.Services.Interfaces;
 using GymManagmentSystem.ViewModels.Trainer;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -55,11 +54,39 @@ namespace GymManagmentSystem.Controllers
             var res = await _trainerService.GetTrainerDetailsAsync(id, ct);
             if (res is null)
             {
-                TempData["ErrorMessage"] = "Member not found";
+                TempData["ErrorMessage"] = "Trainer not found";
                 return RedirectToAction(nameof(Index));
             }
 
             return View(res);
+        }
+
+        //Delete
+        public async Task<IActionResult> Delete(int id, CancellationToken ct)
+        {
+            var trainer = await _trainerService.GetTrainerDetailsAsync(id, ct);
+
+            if (trainer is null)
+            {
+                TempData["ErrorMessage"] = "Trainer not found";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(trainer);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
+        {
+            var res = await _trainerService.DeleteTrainerAsync(id, ct);
+
+            if (res)
+                TempData["SuccessMessage"] = "Trainer deleted successfully";
+            else
+                TempData["ErrorMessage"] = "Trainer cannot be deleted";
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

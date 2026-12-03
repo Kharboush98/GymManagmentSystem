@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using AutoMapper.Execution;
 using GymManagmentSystem.Entities;
 using GymManagmentSystem.Repositories.Interfaces;
 using GymManagmentSystem.Services.Interfaces;
@@ -51,6 +52,22 @@ namespace GymManagmentSystem.Services.Classes
                 return null;
 
             return trainer is null ? null : _mapper.Map<TrainerDetailsViewModel>(trainer);
+        }
+
+
+        public async Task<bool> DeleteTrainerAsync(int id, CancellationToken ct = default)
+        {
+            var trainer = await _trainerRepo.FirstOrDefaultAsync(T => T.Id == id,false, ct);
+            if (trainer is null)
+                return false;
+            
+            var session = await _trainerRepo.TrainerHasSessionsAsync(id, ct);
+            if (session)
+                return false;
+
+
+            return await _trainerRepo.DeleteAsync(trainer, ct) > 0;
+
         }
     }
 }
