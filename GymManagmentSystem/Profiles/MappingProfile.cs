@@ -85,6 +85,23 @@ namespace GymManagmentSystem.Profiles
                 .ForMember(dest => dest.DateOfBirth, options => options.MapFrom(src => src.DateOfBirth.ToString()))
                 .ForMember(dest => dest.HireDate, options => options.MapFrom(src => src.HireDate.ToString()))
                 .ForMember(dest => dest.Address, options => options.MapFrom(src => $"{src.Address.buildingNum}-{src.Address.street}-{src.Address.city}"));
+
+            CreateMap<Trainer, UpdateTrainerViewModel>()
+                .ForMember(dest => dest.BuildingNumber, options => options.MapFrom(src => src.Address.buildingNum))
+                .ForMember(dest => dest.Street, options => options.MapFrom(src => src.Address.street))
+                .ForMember(dest => dest.City, options => options.MapFrom(src => src.Address.city))
+                .ForMember(dest => dest.Speciality, options => options.MapFrom(src => src.Specialities.ToString()));
+
+            CreateMap<UpdateTrainerViewModel , Trainer>()
+                .ForMember(dest => dest.Name, options => options.Ignore())
+                .ForMember(dest => dest.Specialities, opt => opt.MapFrom(src => Enum.Parse<Specialities>(src.Speciality, true)))
+                .AfterMap((src, dest) =>
+                {
+                    dest.Address.buildingNum = src.BuildingNumber;
+                    dest.Address.street = src.Street;
+                    dest.Address.city = src.City;
+                    dest.UpdatedAt = DateTime.Now;
+                });
         }
     }
 }

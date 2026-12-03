@@ -3,6 +3,7 @@ using AutoMapper.Execution;
 using GymManagmentSystem.Entities;
 using GymManagmentSystem.Repositories.Interfaces;
 using GymManagmentSystem.Services.Interfaces;
+using GymManagmentSystem.ViewModels.Members;
 using GymManagmentSystem.ViewModels.Trainer;
 
 namespace GymManagmentSystem.Services.Classes
@@ -68,6 +69,34 @@ namespace GymManagmentSystem.Services.Classes
 
             return await _trainerRepo.DeleteAsync(trainer, ct) > 0;
 
+        }
+
+        public async Task<UpdateTrainerViewModel?> GetTrainerToUpdateAsync(int id, CancellationToken ct = default)
+        {
+            var trainer = await _trainerRepo.FirstOrDefaultAsync(T => T.Id == id, false, ct);
+
+            return trainer is null ? null : _mapper.Map<UpdateTrainerViewModel>(trainer);
+        }
+
+        public async Task<bool> UpdateMemberAsync(int id, UpdateTrainerViewModel model, CancellationToken ct = default)
+        {
+            var trainer = await _trainerRepo.FirstOrDefaultAsync(T => T.Id == id, true, ct);
+
+            if (trainer is null)
+                return false;
+
+            var isPhoneExists = await _trainerRepo.AnyAsync(T => T.Phone == model.Phone && T.Id != id, ct);
+            if (isPhoneExists)
+                return false;
+
+            var isEmailExist = await _trainerRepo.AnyAsync(T => T.Email == model.Email && T.Id != id, ct);
+            if (isEmailExist)
+                return false;
+
+            _mapper.Map<UpdateTrainerViewModel, Trainer>(model, trainer);
+            var res = await _trainerRepo.UpdateAsync(ct);
+
+            return res > 0;
         }
     }
 }

@@ -1,4 +1,6 @@
-﻿using GymManagmentSystem.Services.Interfaces;
+﻿using GymManagmentSystem.Services.Classes;
+using GymManagmentSystem.Services.Interfaces;
+using GymManagmentSystem.ViewModels.Members;
 using GymManagmentSystem.ViewModels.Trainer;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -86,6 +88,40 @@ namespace GymManagmentSystem.Controllers
             else
                 TempData["ErrorMessage"] = "Trainer cannot be deleted";
 
+            return RedirectToAction(nameof(Index));
+        }
+
+        //edit 
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var trainer = await _trainerService.GetTrainerToUpdateAsync(id, ct);
+            if (trainer is null)
+            {
+                TempData["ErrorMessage"] = "Trainer not found";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(trainer);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit([FromRoute] int id, UpdateTrainerViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var res = await _trainerService.UpdateMemberAsync(id, model, ct);
+
+            if (!res)
+            {
+                ModelState.AddModelError("", "A Trainer with this email or phone already exists or is not old enough");
+                return View(model);
+            }
+
+
+            TempData["SuccessMessage"] = "Trainer updated successfully";
             return RedirectToAction(nameof(Index));
         }
     }
