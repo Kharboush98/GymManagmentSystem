@@ -2,6 +2,7 @@
 using GymManagmentSystem.Entities;
 using GymManagmentSystem.ViewModels.Members;
 using GymManagmentSystem.ViewModels.Memberships;
+using GymManagmentSystem.ViewModels.Trainer;
 using Member = GymManagmentSystem.Entities.Member;
 
 namespace GymManagmentSystem.Profiles
@@ -12,6 +13,7 @@ namespace GymManagmentSystem.Profiles
         {
             MapMember();
             MapMemberShips();
+            MapTrainer();
         }
 
         private void MapMember()
@@ -57,6 +59,13 @@ namespace GymManagmentSystem.Profiles
             CreateMap<Membership, MembershipViewModel>()
                 .ForMember(dest => dest.PlanName, options => options.MapFrom(src => src.Plan.Name))
                 .ForMember(dest => dest.MemberName, options => options.MapFrom(src => src.Member.Name));
+        }
+
+        private void MapTrainer()
+        {
+            CreateMap<Trainer, TrainerViewModel>()
+                .ForMember(dest => dest.Address, options => options.MapFrom(src => $"{src.Address.buildingNum}-{src.Address.street}-{src.Address.city}"))
+                .ForMember(dest => dest.Specialities, options => options.MapFrom(src => src.Specialities.ToString()));
         }
     }
 }
