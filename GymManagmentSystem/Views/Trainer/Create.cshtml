@@ -48,7 +48,7 @@
             <div class="field full">
                 <label asp-for="Speciality"></label>
                 <select asp-for="Speciality" asp-items="Html.GetEnumSelectList<Specialities>()" class="input-r">
-                    <option value="0">Choose a specialty</option>
+                    <option value="0" disabled selected>Choose a specialty</option>
                 </select>
                 <span asp-validation-for="Speciality" class="field-error"></span>
             </div>
