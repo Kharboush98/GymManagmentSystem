@@ -6,9 +6,9 @@ namespace GymManagmentSystem.Contexts
 {
     public class GymDbContext : DbContext
     {
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
         {
-            optionsBuilder.UseSqlServer("Server=.;Database=GymDb;Trusted_Connection=True;TrustServerCertificate=True;");
+            
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -21,7 +21,5 @@ namespace GymManagmentSystem.Contexts
         public DbSet<Plan> Plans { get; set; }
         public DbSet<Membership> Memberships { get; set; }
         public DbSet<Session> Sessions { get; set; }
-
-
     }
 }
