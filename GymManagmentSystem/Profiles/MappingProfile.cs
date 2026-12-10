@@ -60,6 +60,10 @@ namespace GymManagmentSystem.Profiles
             CreateMap<Membership, MembershipViewModel>()
                 .ForMember(dest => dest.PlanName, options => options.MapFrom(src => src.Plan.Name))
                 .ForMember(dest => dest.MemberName, options => options.MapFrom(src => src.Member.Name));
+
+            CreateMap<Member, MemberSelectListViewModel>();
+
+            CreateMap<Plan, PlanSelectListViewModel>();
         }
 
         private void MapTrainer()
