@@ -56,5 +56,20 @@ namespace GymManagmentSystem.Controllers
             await PopulateDropDownListASync(ct);
             return View(model);
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Cancel(int memberId, CancellationToken ct)
+        {
+            var res = await _membershipService.CancelMembershipAsync(memberId, ct);
+
+            if(res)
+                TempData["SuccessMessage"] = "Membership Cancelled Successfully";
+            else
+            {
+                TempData["ErrorMessage"] = "Membership Cannot be Cancelled";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
