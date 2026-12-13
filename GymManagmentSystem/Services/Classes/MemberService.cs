@@ -10,12 +10,16 @@ namespace GymManagmentSystem.Services.Classes
     {
         private readonly IMemberRepository _memberRepo;
         private readonly IMembershipRepository _membershipRepo;
+        private readonly IAttachmentService _attachmentService;
         private readonly IMapper _mapper;
 
-        public MemberService(IMemberRepository memberRepo ,IMembershipRepository membershipRepo , IMapper mapper)
+        private const string PhotosFolder = "MembersPictures";
+
+        public MemberService(IMemberRepository memberRepo ,IMembershipRepository membershipRepo, IAttachmentService attachmentService , IMapper mapper)
         {
             _memberRepo = memberRepo;
             _membershipRepo = membershipRepo;
+            _attachmentService = attachmentService;
             _mapper = mapper;
         }
 
@@ -76,12 +80,19 @@ namespace GymManagmentSystem.Services.Classes
             if (isEmailExist)
                 return false;
 
+            await using var photoStream = model.PhotoFile.OpenReadStream();
+            var photo = await _attachmentService.UploadAsync(photoStream, model.PhotoFile.FileName, PhotosFolder , ct);
+            if(string.IsNullOrEmpty(photo))
+                return false;
+
             var member = _mapper.Map<Member>(model);
+            member.photo = photo;
 
             var res = await _memberRepo.AddAsync(member , ct);
+            if (res == 0)
+                _attachmentService.Delete(photo, PhotosFolder);
 
             return res > 0;
-
         }
 
         public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
