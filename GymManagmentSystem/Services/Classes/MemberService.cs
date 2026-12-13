@@ -134,7 +134,16 @@ namespace GymManagmentSystem.Services.Classes
             if (hasCurrentMemberships)
                 return false;
 
-            return await _memberRepo.DeleteAsync(member, ct) > 0;
+            var res = await _memberRepo.DeleteAsync(member, ct) > 0;
+            if (res)
+                _attachmentService.Delete(member.photo, PhotosFolder);
+
+            return res;
+        }
+
+        public async Task<string?> GetMemberPhotoAsync(int id, CancellationToken ct = default)
+        {
+            return await _memberRepo.GetPhotoAsync(id, ct);
         }
     }
 }

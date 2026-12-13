@@ -17,12 +17,43 @@ namespace GymManagmentSystem.Services.Classes
 
         public bool Delete(string fileName, string folderName)
         {
-            throw new NotImplementedException();
+            if(string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(folderName)) 
+                return false;
+
+            try
+            {
+                var filePath = Path.Combine(GetFolderPath(folderName), fileName);
+                if(!File.Exists(filePath))
+                    return false;
+
+                File.Delete(filePath);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Failed to Delete Attachment {fileName}");
+                return false;
+            }
         }
 
         public (Stream FileStream, string ContentType)? GetFile(string fileName, string folderName)
         {
-            throw new NotImplementedException();
+            if (string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(folderName))
+                return null;
+
+            var filePath = Path.Combine(GetFolderPath(folderName), Path.GetFileName(fileName));
+            if (!File.Exists(filePath))
+                return null;
+
+            var contentType = Path.GetExtension(fileName).ToLower() switch
+            {
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                _ => "application/octet-stream"
+            };
+
+            var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return (fs, contentType);
         }
 
         public async Task<string?> UploadAsync(Stream fileStream, string fileName, string folderName, CancellationToken ct = default)
