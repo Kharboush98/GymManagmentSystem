@@ -34,7 +34,9 @@ namespace GymManagmentSystem
             builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
             builder.Services.AddScoped<ITrainerService, TrainerService>();
             builder.Services.AddScoped<IAttachmentService, AttachmentService>();
-
+            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+            builder.Services.AddScoped<ISessionService, SessionService>();
+            
 
             builder.Services.AddAutoMapper(config =>
             {

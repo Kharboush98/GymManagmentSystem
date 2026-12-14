@@ -3,6 +3,7 @@ using GymManagmentSystem.Entities;
 using GymManagmentSystem.Enums;
 using GymManagmentSystem.ViewModels.Members;
 using GymManagmentSystem.ViewModels.Memberships;
+using GymManagmentSystem.ViewModels.Sessions;
 using GymManagmentSystem.ViewModels.Trainer;
 using Member = GymManagmentSystem.Entities.Member;
 
@@ -15,6 +16,7 @@ namespace GymManagmentSystem.Profiles
             MapMember();
             MapMemberShips();
             MapTrainer();
+            MapSession();
         }
 
         private void MapMember()
@@ -106,6 +108,16 @@ namespace GymManagmentSystem.Profiles
                     dest.Address.city = src.City;
                     dest.UpdatedAt = DateTime.Now;
                 });
+        }
+
+        private void MapSession()
+        {
+            CreateMap<Session, SessionViewModel>()
+                .ForMember(dest => dest.TrainerName, options => options.MapFrom(src => src.Trainer != null ? src.Trainer.Name : "Unassigned"))
+                .ForMember(dest => dest.TimeRangeDisplay, opt => opt.MapFrom(src => $"{src.StartDate:hh:mm tt} - {src.EndDate:hh:mm tt}"))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => 
+                                                                   DateTime.Now < src.StartDate ? "Upcoming" :
+                                                                   DateTime.Now > src.EndDate ? "Completed" : "ongoing"));
         }
     }
 }
