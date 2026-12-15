@@ -1,5 +1,9 @@
-﻿using GymManagmentSystem.Services.Interfaces;
+﻿using GymManagmentSystem.Services.Classes;
+using GymManagmentSystem.Services.Interfaces;
+using GymManagmentSystem.ViewModels.Members;
+using GymManagmentSystem.ViewModels.Sessions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GymManagmentSystem.Controllers
 {
@@ -27,6 +31,33 @@ namespace GymManagmentSystem.Controllers
             }
 
             return View(res);
+        }
+
+        public async Task<IActionResult> Create(CancellationToken ct)
+        {
+            ViewBag.Trainers = new SelectList(await _sessionService.GetTrainerForDropDownAsync(ct), "Id", "Name");
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateSessionViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var result = await _sessionService.CreateSessionAsync(model, ct);
+
+            if (!result)
+            {
+                ModelState.AddModelError("", "Failed to create Session");
+                ViewBag.Trainers = new SelectList(await _sessionService.GetTrainerForDropDownAsync(ct), "Id", "Name");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Session created successfully";
+            return RedirectToAction(nameof(Index));
         }
 
     }

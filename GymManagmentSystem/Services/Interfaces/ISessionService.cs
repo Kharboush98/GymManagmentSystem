@@ -1,4 +1,6 @@
-﻿using GymManagmentSystem.ViewModels.Sessions;
+﻿using GymManagmentSystem.ViewModels.Members;
+using GymManagmentSystem.ViewModels.Memberships;
+using GymManagmentSystem.ViewModels.Sessions;
 
 namespace GymManagmentSystem.Services.Interfaces
 {
@@ -6,7 +8,8 @@ namespace GymManagmentSystem.Services.Interfaces
     {
         Task<IEnumerable<SessionViewModel>> GetAllSessionsAsync(CancellationToken ct = default);
         Task<SessionViewModel?> GetSessionDetailsAsync(int id , CancellationToken ct = default);
-
+        Task<bool> CreateSessionAsync(CreateSessionViewModel model, CancellationToken ct = default);
+        Task<IEnumerable<TrainerSelectListViewModel>> GetTrainerForDropDownAsync(CancellationToken ct = default);
 
     }
 }

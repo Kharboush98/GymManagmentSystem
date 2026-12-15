@@ -119,6 +119,9 @@ namespace GymManagmentSystem.Profiles
                                                                    DateTime.Now < src.StartDate ? "Upcoming" :
                                                                    DateTime.Now > src.EndDate ? "Completed" : "ongoing"))
                 .ForMember(dest => dest.Duration, opt => opt.MapFrom(src => src.EndDate - src.StartDate));
+
+            CreateMap<CreateSessionViewModel, Session>();
+            CreateMap<Trainer, TrainerSelectListViewModel>();
         }
     }
 }
