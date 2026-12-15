@@ -1,6 +1,7 @@
 ﻿using GymManagmentSystem.Contexts;
 using GymManagmentSystem.Entities;
 using GymManagmentSystem.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace GymManagmentSystem.Repositories.Classes
 {
@@ -13,5 +14,12 @@ namespace GymManagmentSystem.Repositories.Classes
             _dbContext = dbContext;
         }
 
+        public async Task<Session?> GetSessionAsync(int id, CancellationToken ct = default)
+        {
+            return await _dbContext.Sessions.AsNoTracking()
+                                            .Include(s => s.Trainer)  
+                                            .FirstOrDefaultAsync(s => s.Id == id, ct);
+
+        }
     }
 }

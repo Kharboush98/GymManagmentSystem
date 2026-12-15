@@ -17,5 +17,17 @@ namespace GymManagmentSystem.Controllers
             return View(session);
         }
 
+        public async Task<IActionResult> Details(int id, CancellationToken ct)
+        {
+            var res = await _sessionService.GetSessionDetailsAsync(id, ct);
+            if (res is null)
+            {
+                TempData["ErrorMessage"] = "Session not found";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(res);
+        }
+
     }
 }

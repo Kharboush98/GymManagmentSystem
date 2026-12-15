@@ -11,6 +11,7 @@
         public string TrainerName { get; set; }
         
         public string Status { get; set; }
+        public TimeSpan Duration { get; set; }
         public string TimeRangeDisplay {  get; set; } = string.Empty;
         //public string TimeRangeDisplay => $"{StartDate:hh:mm tt} - {EndDate:hh:mm tt}";
     }

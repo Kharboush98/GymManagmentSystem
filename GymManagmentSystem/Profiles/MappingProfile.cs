@@ -117,7 +117,8 @@ namespace GymManagmentSystem.Profiles
                 .ForMember(dest => dest.TimeRangeDisplay, opt => opt.MapFrom(src => $"{src.StartDate:hh:mm tt} - {src.EndDate:hh:mm tt}"))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => 
                                                                    DateTime.Now < src.StartDate ? "Upcoming" :
-                                                                   DateTime.Now > src.EndDate ? "Completed" : "ongoing"));
+                                                                   DateTime.Now > src.EndDate ? "Completed" : "ongoing"))
+                .ForMember(dest => dest.Duration, opt => opt.MapFrom(src => src.EndDate - src.StartDate));
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymManagmentSystem.Entities;
 using GymManagmentSystem.Repositories.Interfaces;
 using GymManagmentSystem.Services.Interfaces;
 using GymManagmentSystem.ViewModels.Sessions;
@@ -21,6 +22,15 @@ namespace GymManagmentSystem.Services.Classes
             var sessions = await _sessionRepo.GetAllAsync(ct);
 
             return _mapper.Map<IEnumerable<SessionViewModel>>(sessions);
+        }
+
+        public async Task<SessionViewModel?> GetSessionDetailsAsync(int id, CancellationToken ct = default)
+        {
+            var session = await _sessionRepo.GetSessionAsync(id, ct);
+            if (session is null)
+                return null;
+
+            return _mapper.Map<SessionViewModel>(session);
         }
     }
 }
