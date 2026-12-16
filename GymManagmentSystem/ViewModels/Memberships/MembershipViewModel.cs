@@ -2,6 +2,7 @@
 {
     public class MembershipViewModel
     {
+        public int Id { get; set; }
         public int memberId { get; set; }
 
         public string MemberName { get; set; } = default!;

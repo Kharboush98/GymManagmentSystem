@@ -58,9 +58,9 @@ namespace GymManagmentSystem.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Cancel(int memberId, CancellationToken ct)
+        public async Task<IActionResult> Cancel(int id, CancellationToken ct)
         {
-            var res = await _membershipService.CancelMembershipAsync(memberId, ct);
+            var res = await _membershipService.CancelMembershipAsync(id, ct);
 
             if(res)
                 TempData["SuccessMessage"] = "Membership Cancelled Successfully";
