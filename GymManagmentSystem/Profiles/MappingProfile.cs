@@ -122,6 +122,9 @@ namespace GymManagmentSystem.Profiles
 
             CreateMap<CreateSessionViewModel, Session>();
             CreateMap<Trainer, TrainerSelectListViewModel>();
+
+            CreateMap<UpdateSessionViewModel, Session>().ReverseMap();
+
         }
     }
 }

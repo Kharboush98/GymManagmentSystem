@@ -10,6 +10,7 @@ namespace GymManagmentSystem.Services.Interfaces
         Task<SessionViewModel?> GetSessionDetailsAsync(int id , CancellationToken ct = default);
         Task<bool> CreateSessionAsync(CreateSessionViewModel model, CancellationToken ct = default);
         Task<IEnumerable<TrainerSelectListViewModel>> GetTrainerForDropDownAsync(CancellationToken ct = default);
-
+        Task<UpdateSessionViewModel?> GetSessionToUpdateAsync(int id, CancellationToken ct = default);
+        Task<bool> UpdateSessionAsync(int id, UpdateSessionViewModel model, CancellationToken ct = default);
     }
 }

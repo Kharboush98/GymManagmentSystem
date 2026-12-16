@@ -59,5 +59,29 @@ namespace GymManagmentSystem.Services.Classes
 
             return _mapper.Map<SessionViewModel>(session);
         }
+
+        public async Task<UpdateSessionViewModel?> GetSessionToUpdateAsync(int id, CancellationToken ct = default)
+        {
+            var session = await _sessionRepo.FirstOrDefaultAsync(S => S.Id == id, false, ct);
+            return session is null ? null : _mapper.Map<UpdateSessionViewModel>(session);
+        }
+
+        public async Task<bool> UpdateSessionAsync(int id, UpdateSessionViewModel model, CancellationToken ct = default)
+        {
+            var session = await _sessionRepo.FirstOrDefaultAsync(S => S.Id == id, true, ct);
+
+
+            if (model.StartDate <= DateTime.Now.Date || model.EndDate <= model.StartDate)
+                return false;
+
+            var trainer = await _trainerRepo.AnyAsync(t => t.Id == model.TrainerId, ct);
+            if (!trainer)
+                return false;
+
+            _mapper.Map<UpdateSessionViewModel, Session>(model , session);
+            var res = await _sessionRepo.UpdateAsync(ct);
+
+            return res > 0;
+        }
     }
 }

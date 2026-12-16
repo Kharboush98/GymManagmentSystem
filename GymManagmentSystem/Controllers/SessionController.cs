@@ -60,5 +60,41 @@ namespace GymManagmentSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var session = await _sessionService.GetSessionToUpdateAsync(id, ct);
+            ViewBag.Trainers = new SelectList(await _sessionService.GetTrainerForDropDownAsync(ct), "Id", "Name");
+
+            if (session is null)
+            {
+                TempData["ErrorMessage"] = "session not found";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(session);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit([FromRoute] int id, UpdateSessionViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var res = await _sessionService.UpdateSessionAsync(id, model, ct);
+
+            if (!res)
+            {
+                ModelState.AddModelError("", "Failed to update Session");
+                ViewBag.Trainers = new SelectList(await _sessionService.GetTrainerForDropDownAsync(ct), "Id", "Name");
+                return View(model);
+            }
+
+
+            TempData["SuccessMessage"] = "session updated successfully";
+            return RedirectToAction(nameof(Index));
+        }
+
     }
 }
