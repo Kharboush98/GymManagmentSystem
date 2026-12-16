@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using AutoMapper.Execution;
 using GymManagmentSystem.Entities;
 using GymManagmentSystem.Repositories.Interfaces;
 using GymManagmentSystem.Services.Interfaces;
@@ -82,6 +83,22 @@ namespace GymManagmentSystem.Services.Classes
             var res = await _sessionRepo.UpdateAsync(ct);
 
             return res > 0;
+        }
+
+        public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
+        {
+            var session = await _sessionRepo.FirstOrDefaultAsync(S => S.Id == id, false, ct);
+
+            if (session is null)
+                return false;
+
+            var now = DateTime.Now;
+            bool isOngoing = now >= session.StartDate && now <= session.EndDate;
+            if (isOngoing)
+                return false;
+
+            var res = await _sessionRepo.DeleteAsync(session, ct) > 0;
+            return res;
         }
     }
 }

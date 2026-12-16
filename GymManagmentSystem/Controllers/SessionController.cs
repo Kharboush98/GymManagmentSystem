@@ -96,5 +96,34 @@ namespace GymManagmentSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+
+        public async Task<IActionResult> Delete(int id, CancellationToken ct)
+        {
+            var member = await _sessionService.GetSessionDetailsAsync(id, ct);
+
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "session not found";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(member);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
+        {
+            var result = await _sessionService.DeleteMemberAsync(id, ct);
+
+            if (result)
+                TempData["SuccessMessage"] = "Session deleted successfully";
+            else
+                TempData["ErrorMessage"] = "Session cannot be deleted";
+
+            return RedirectToAction(nameof(Index));
+
+        }
+
     }
 }
