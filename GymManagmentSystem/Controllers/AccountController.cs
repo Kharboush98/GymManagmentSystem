@@ -103,5 +103,45 @@ namespace GymManagmentSystem.Controllers
         {
             return View();
         }
+
+        public IActionResult ResetPassword(string email, string token)
+        {
+            if (email is null || token is null)
+                return BadRequest();
+
+            return View(new ResetPasswordViewModel() { Email = email, Token = token});
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user is null)
+                return RedirectToAction(nameof(Login));
+
+            var res = await _userManager.ResetPasswordAsync(user, model.Token, model.NewPassword);
+            if(res.Succeeded)
+            {
+                TempData["SuccessMessage"] = "Password Changed, Please Log in";
+                return RedirectToAction(nameof(Login));
+            }
+
+            foreach (var error in res.Errors)
+            {
+                ModelState.AddModelError("", error.Description);
+            }
+
+            return View(model);
+        }
+
+
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
     }
 }
