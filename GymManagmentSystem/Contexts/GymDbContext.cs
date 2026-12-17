@@ -1,18 +1,23 @@
 ﻿using GymManagmentSystem.Entities;
+using GymManagmentSystem.Entities.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
 namespace GymManagmentSystem.Contexts
 {
-    public class GymDbContext : DbContext
+    public class GymDbContext : IdentityDbContext<ApplicationUser>
     {
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+
+        public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
         {
-            optionsBuilder.UseSqlServer("Server=.;Database=GymDb;Trusted_Connection=True;TrustServerCertificate=True;");
+            
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(GymDbContext).Assembly);
         }
 
@@ -21,7 +26,5 @@ namespace GymManagmentSystem.Contexts
         public DbSet<Plan> Plans { get; set; }
         public DbSet<Membership> Memberships { get; set; }
         public DbSet<Session> Sessions { get; set; }
-
-
     }
 }
