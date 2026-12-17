@@ -74,6 +74,20 @@
                 <div class="topbar-right">
                     <!-- BACKEND: Today's date With Format dddd, d MMM yyyy -->
                     <span class="date-chip"><i class="bi bi-calendar3"></i> @DateTime.Now.ToString("dddd, d MMM yyy")</span>
+                    @if(User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="user-chip">
+                            <span class="avatar-txt">@(User.Identity.Name![..1].ToUpper())</span>
+                            <span class="who">
+                                <b>@User.Identity.Name</b>
+                                <small>@(User.IsInRole("SuperAdmin") ? "Super admin" : "Admin")</small>
+                            </span>
+                            @* Logout is a POST form, not a link *@
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="icon-btn danger" title="Logout" aria-label="Logout"><i class="bi bi-box-arrow-right"></i></button>
+                            </form>
+                        </div>
+                    }
                 </div>
             </header>
 
