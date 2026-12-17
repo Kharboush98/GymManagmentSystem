@@ -1,4 +1,6 @@
 ﻿using GymManagmentSystem.Entities.Identity;
+using GymManagmentSystem.MailHelpers;
+using GymManagmentSystem.Services.Interfaces;
 using GymManagmentSystem.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -10,11 +12,14 @@ namespace GymManagmentSystem.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IMailService _mailService;
 
-        public AccountController(UserManager<ApplicationUser> userManager , SignInManager<ApplicationUser> signInManager)
+        public AccountController(UserManager<ApplicationUser> userManager , SignInManager<ApplicationUser> signInManager,
+                                 IMailService mailService)
         {
             this._userManager = userManager;
             this._signInManager = signInManager;
+            this._mailService = mailService;
         }
 
         public IActionResult Login()
@@ -76,9 +81,19 @@ namespace GymManagmentSystem.Controllers
                 var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
                 // Generate Link
-                var resetLink = "Reset Link";
+                var resetLink = Url.ActionLink("ResetPassword" , "Account", new
+                {
+                    email = model.Email,
+                    token
+                });
 
                 //Send Email
+                await _mailService.SendEmail(new Email()
+                {
+                    To = model.Email,
+                    Subject = "Reset Your Password",
+                    Body = EmailTemplates.ResetPassword(user.FirstName, resetLink!)
+                });
             }
 
             return RedirectToAction(nameof(CheckYourInbox));

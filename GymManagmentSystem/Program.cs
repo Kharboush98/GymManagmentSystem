@@ -1,5 +1,6 @@
 using GymManagmentSystem.Contexts;
 using GymManagmentSystem.Entities.Identity;
+using GymManagmentSystem.MailHelpers;
 using GymManagmentSystem.Profiles;
 using GymManagmentSystem.Repositories.Classes;
 using GymManagmentSystem.Repositories.Interfaces;
@@ -43,6 +44,7 @@ namespace GymManagmentSystem
             builder.Services.AddScoped<ISessionRepository, SessionRepository>();
             builder.Services.AddScoped<ISessionService, SessionService>();
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+            builder.Services.AddScoped<IMailService, MailService>();
 
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
@@ -69,6 +71,7 @@ namespace GymManagmentSystem
                 config.AddProfile(new MappingProfile());
             });
 
+            builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
 
             var app = builder.Build();
 

@@ -38,7 +38,7 @@ namespace GymManagmentSystem.DataSeeding
                 {
                     FirstName = "Abdelrhman",
                     LastName = "Kharboush",
-                    UserName = "Kharboush98",
+                    UserName = "UserName",
                     Email = "raafatkharboush@gmail.com",
                     PhoneNumber = "0153456544",
                 };
