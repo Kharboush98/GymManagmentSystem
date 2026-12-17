@@ -6,6 +6,7 @@ using GymManagmentSystem.Repositories.Interfaces;
 using GymManagmentSystem.Services.Classes;
 using GymManagmentSystem.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagmentSystem
@@ -17,7 +18,10 @@ namespace GymManagmentSystem
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+            });
 
             //DbSetup
             builder.Services.AddDbContext<GymDbContext>(options =>
@@ -46,7 +50,13 @@ namespace GymManagmentSystem
                 options.Password.RequiredLength = 6;
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
-            }).AddEntityFrameworkStores<GymDbContext>();
+            }).AddEntityFrameworkStores<GymDbContext>()
+            .AddDefaultTokenProviders();
+
+            builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+            {
+                options.TokenLifespan = TimeSpan.FromHours(1);
+            });
 
             builder.Services.ConfigureApplicationCookie(options =>
             {

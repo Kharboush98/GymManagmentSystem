@@ -56,5 +56,37 @@ namespace GymManagmentSystem.Controllers
             await _signInManager.SignOutAsync();
             return RedirectToAction(nameof(Login));
         }
+
+
+        public IActionResult ForgetPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgetPassword(ForgetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if(user is not null)
+            {
+                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+                // Generate Link
+                var resetLink = "Reset Link";
+
+                //Send Email
+            }
+
+            return RedirectToAction(nameof(CheckYourInbox));
+        }
+
+        public IActionResult CheckYourInbox()
+        {
+            return View();
+        }
     }
 }
