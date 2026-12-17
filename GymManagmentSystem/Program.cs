@@ -1,9 +1,11 @@
 using GymManagmentSystem.Contexts;
+using GymManagmentSystem.Entities.Identity;
 using GymManagmentSystem.Profiles;
 using GymManagmentSystem.Repositories.Classes;
 using GymManagmentSystem.Repositories.Interfaces;
 using GymManagmentSystem.Services.Classes;
 using GymManagmentSystem.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagmentSystem
@@ -38,7 +40,19 @@ namespace GymManagmentSystem
             builder.Services.AddScoped<ISessionService, SessionService>();
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 
-            
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 6;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            }).AddEntityFrameworkStores<GymDbContext>();
+
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+            });
 
             builder.Services.AddAutoMapper(config =>
             {
@@ -62,6 +76,7 @@ namespace GymManagmentSystem
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();

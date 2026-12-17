@@ -1,10 +1,12 @@
 ﻿using GymManagmentSystem.Services.Interfaces;
 using GymManagmentSystem.ViewModels.Memberships;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GymManagmentSystem.Controllers
 {
+    [Authorize]
     public class MembershipController : Controller
     {
         private readonly IMembershipService _membershipService;
