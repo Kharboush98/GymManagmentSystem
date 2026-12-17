@@ -1,0 +1,75 @@
+﻿using GymManagmentSystem.Services.Interfaces;
+using GymManagmentSystem.ViewModels.Memberships;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace GymManagmentSystem.Controllers
+{
+    public class MembershipController : Controller
+    {
+        private readonly IMembershipService _membershipService;
+
+        public MembershipController(IMembershipService membershipService)
+        {
+            _membershipService = membershipService;
+        }
+
+        public async Task<IActionResult> Index(CancellationToken ct)
+        {
+            var memberships = await _membershipService.GetAllMembershipsAsync(ct);
+            return View(memberships);
+        }
+
+        public async Task<IActionResult> Create(int? memberId, CancellationToken ct)
+        {
+            await PopulateDropDownListASync(ct);
+
+            return View(new CreateMembershipViewModel()
+            {
+                MemberId = memberId ?? 0,
+                StartDate = DateTime.Now
+            });
+        }
+
+        private async Task PopulateDropDownListASync(CancellationToken ct)
+        {
+            ViewBag.Members = new SelectList(await _membershipService.GetMembersForDropDownAsync(ct), "Id", "Name");
+            ViewBag.Plans = new SelectList(await _membershipService.GetPlansForDropDownAsync(ct), "Id", "Name");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateMembershipViewModel model, CancellationToken ct)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await _membershipService.CreateMembershipAsync(model, ct);
+
+                if (result)
+                {
+                    TempData["SuccessMessage"] = "Membership Created Successfully";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                ModelState.AddModelError("", "Failed to create Membership");
+            }
+
+            await PopulateDropDownListASync(ct);
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Cancel(int memberId, CancellationToken ct)
+        {
+            var res = await _membershipService.CancelMembershipAsync(memberId, ct);
+
+            if(res)
+                TempData["SuccessMessage"] = "Membership Cancelled Successfully";
+            else
+            {
+                TempData["ErrorMessage"] = "Membership Cannot be Cancelled";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+    }
+}
